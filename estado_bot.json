@@ -1,0 +1,16 @@
+{
+  "balance": 60.0,
+  "ultimas_velas": {
+    "BTCUSDT": 1797436800000,
+    "NEARUSDT": 1797436800000,
+    "XRPUSDT": 1797436800000,
+    "BNBUSDT": 1797436800000,
+    "ETHUSDT": 1797436800000,
+    "SOLUSDT": 1797436800000,
+    "OPUSDT": 1797436800000,
+    "ADAUSDT": 1797436800000,
+    "AVAXUSDT": 1797436800000
+  },
+  "posiciones": {},
+  "historial": []
+}
