@@ -49,7 +49,7 @@ def ajustar_lote(sym, qty_t, precio):
     qty = round(math.floor(qty_t / r["step"]) * r["step"], 6)
     return qty if (qty >= r["min_q"] and (qty * precio) >= r["min_n"]) else 0.0
 
-def descargar_futuros_4h(sym, limite=260):
+def descargar_futuros_4h(sym, limite=1000):
     try:
         contrato = sym.replace("USDT", "_USDT")
         url_g = PROTO + "/".join(["api.gateio.ws", "api", "v4", "futures", "usdt", "candlesticks"])
@@ -89,7 +89,7 @@ def preparar_4h(df):
 def ejecutar_ciclo():
     st = cargar_estado()
     for sym in ACTIVOS:
-        df = descargar_futuros_4h(sym, 260)
+        df = descargar_futuros_4h(sym, 1000)
         if df.empty or len(df) < 10: continue
         ult_registrada = st.get("ultimas_velas", {}).get(sym, 0)
         if ult_registrada == 0:
@@ -102,14 +102,12 @@ def ejecutar_ciclo():
             vela = df.iloc[idx]
             ult_ms = int(vela["ot"])
             h_vet = vela["dt_vet"].strftime("%Y-%m-%d %H:%M")
-            h_tv = (vela["dt_vet"] + pd.Timedelta(hours=4)).strftime("%Y-%m-%d %H:%M")
+            h_tv = h_vet
 
             if sym in st["posiciones"]:
                 p = st["posiciones"][sym]
                 atr_v = float(vela["atr"])
                 if p["dir"] == "LONG":
-                    p["ext_p"] = max(p["ext_p"], float(vela["h"]))
-                    p["sl"] = round(max(p["sl"], p["ext_p"] - atr_v * 4.0), 4)
                     if float(vela["l"]) <= p["sl"]:
                         xp = p["sl"]
                         neto = ((xp - p["ep"]) * p["qty"]) - ((p["qty"] * p["ep"] + p["qty"] * xp) * 0.0005)
@@ -117,9 +115,10 @@ def ejecutar_ciclo():
                         st["historial"].append({"Activo": sym, "Dir": "LONG", "Entrada": p["tin"], "Salida": h_vet, "Motivo": "TRAIL_SL", "PyG": round(neto, 2), "Balance": st["balance"]})
                         del st["posiciones"][sym]
                         enviar_telegram(f"[CIERRE] *B09-DONCHIAN-4HV2 LONG ({sym})*\nMotivo: `TRAIL_SL` | PyG: `${neto:+.2f}`\nBalance: `${st['balance']:.2f}` | VET: `{h_vet}`")
+                    else:
+                        p["ext_p"] = max(p["ext_p"], float(vela["h"]))
+                        p["sl"] = round(max(p["sl"], p["ext_p"] - atr_v * 4.0), 4)
                 else:
-                    p["ext_p"] = min(p["ext_p"], float(vela["l"]))
-                    p["sl"] = round(min(p["sl"], p["ext_p"] + atr_v * 4.0), 4)
                     if float(vela["h"]) >= p["sl"]:
                         xp = p["sl"]
                         neto = ((p["ep"] - xp) * p["qty"]) - ((p["qty"] * p["ep"] + p["qty"] * xp) * 0.0005)
@@ -127,6 +126,9 @@ def ejecutar_ciclo():
                         st["historial"].append({"Activo": sym, "Dir": "SHORT", "Entrada": p["tin"], "Salida": h_vet, "Motivo": "TRAIL_SL", "PyG": round(neto, 2), "Balance": st["balance"]})
                         del st["posiciones"][sym]
                         enviar_telegram(f"[CIERRE] *B09-DONCHIAN-4HV2 SHORT ({sym})*\nMotivo: `TRAIL_SL` | PyG: `${neto:+.2f}`\nBalance: `${st['balance']:.2f}` | VET: `{h_vet}`")
+                    else:
+                        p["ext_p"] = min(p["ext_p"], float(vela["l"]))
+                        p["sl"] = round(min(p["sl"], p["ext_p"] + atr_v * 4.0), 4)
 
             if sym not in st["posiciones"] and st["balance"] > 10.0 and float(vela["adx"]) >= 22.0:
                 c, atr, ema = float(vela["c"]), float(vela["atr"]), float(vela["ema200"])
