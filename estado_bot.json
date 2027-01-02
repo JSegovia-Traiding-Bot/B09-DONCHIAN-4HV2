@@ -1,22 +1,22 @@
 {
   "balance": 60.0,
   "ultimas_velas": {
-    "BTCUSDT": 1798848000000,
-    "NEARUSDT": 1798848000000,
-    "XRPUSDT": 1798848000000,
-    "BNBUSDT": 1798848000000,
-    "ETHUSDT": 1798848000000,
-    "SOLUSDT": 1798848000000,
-    "OPUSDT": 1798848000000,
-    "ADAUSDT": 1798848000000,
-    "AVAXUSDT": 1798848000000
+    "BTCUSDT": 1798876800000,
+    "NEARUSDT": 1798876800000,
+    "XRPUSDT": 1798876800000,
+    "BNBUSDT": 1798876800000,
+    "ETHUSDT": 1798876800000,
+    "SOLUSDT": 1798876800000,
+    "OPUSDT": 1798876800000,
+    "ADAUSDT": 1798876800000,
+    "AVAXUSDT": 1798876800000
   },
   "posiciones": {
     "XRPUSDT": {
       "dir": "SHORT",
       "ep": 0.7294,
       "sl": 0.7611,
-      "ext_p": 0.7163,
+      "ext_p": 0.7136,
       "qty": 9.4,
       "tin": "2027-01-01 16:00"
     }
